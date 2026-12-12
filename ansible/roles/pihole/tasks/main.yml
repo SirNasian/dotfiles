@@ -1,0 +1,27 @@
+- name: Ensure Installation Directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    mode: 0750
+  loop:
+    - path: /opt/pihole
+    - path: /opt/pihole/data
+
+- name: Install Compose File
+  ansible.builtin.copy:
+    src: compose.yml
+    dest: /opt/pihole/compose.yml
+    mode: 0600
+
+- name: Install Service File
+  ansible.builtin.copy:
+    src: pihole.service
+    dest: /etc/systemd/system/pihole.service
+    mode: 0644
+
+- name: Enable Service
+  ansible.builtin.systemd_service:
+    name: pihole.service
+    enabled: true
+    state: started
+    daemon_reload: true

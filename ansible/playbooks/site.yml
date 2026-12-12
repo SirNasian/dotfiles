@@ -1,0 +1,19 @@
+- name: Install Common Dependencies
+  hosts: all
+  become: true
+  roles:
+    - docker
+    - tailscale
+
+- name: Configure Jump Host
+  hosts: jump.nasian.xyz
+  become: true
+  roles:
+    - headscale
+
+- name: Configure Primary Server
+  hosts: nathan-server-01
+  become: true
+  roles:
+    - pihole
+    - media_server

@@ -1,0 +1,60 @@
+services:
+
+  jellyfin:
+    image: jellyfin/jellyfin
+    container_name: jellyfin
+    restart: unless-stopped
+    user: {{ ansible_facts.getent_passwd.mediaservice[1] }}:{{ ansible_facts.getent_passwd.mediaservice[2] }}
+    ports:
+      - 8096:8096/tcp
+      - 7359:7359/udp
+    volumes:
+      - ./jellyfin/config:/config
+      - ./jellyfin/cache:/cache
+      - ./library:/library
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    restart: unless-stopped
+    ports:
+      - 8989:8989
+    volumes:
+      - ./sonarr/data:/config
+      - ./downloads:/downloads
+      - ./library:/library
+    environment:
+      - PUID={{ ansible_facts.getent_passwd.mediaservice[1] }}
+      - PGID={{ ansible_facts.getent_passwd.mediaservice[2] }}
+      - TZ=Australia/Perth
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    restart: unless-stopped
+    ports:
+      - 7878:7878
+    volumes:
+      - ./radarr/data:/config
+      - ./downloads:/downloads
+      - ./library:/library
+    environment:
+      - PUID={{ ansible_facts.getent_passwd.mediaservice[1] }}
+      - PGID={{ ansible_facts.getent_passwd.mediaservice[2] }}
+      - TZ=Australia/perth
+
+  transmission:
+    image: lscr.io/linuxserver/transmission:latest
+    container_name: transmission
+    restart: unless-stopped
+    ports:
+      - 9091:9091
+      - 51413:51413
+      - 51413:51413/udp
+    volumes:
+      - ./transmission/data:/config
+      - ./downloads:/downloads
+    environment:
+      - PUID={{ ansible_facts.getent_passwd.mediaservice[1] }}
+      - PGID={{ ansible_facts.getent_passwd.mediaservice[2] }}
+      - TZ=Australia/Perth

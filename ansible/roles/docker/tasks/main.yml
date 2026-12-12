@@ -1,0 +1,11 @@
+- name: Install Docker on Debian
+  when: ansible_facts["os_family"] == "Debian"
+  ansible.builtin.apt:
+    name: [docker.io, docker-compose]
+    state: present
+
+- name: Install Docker on Arch Linux
+  when: ansible_facts["distribution"] == "Archlinux"
+  community.general.pacman:
+    name: [docker, docker-compose]
+    state: present

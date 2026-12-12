@@ -1,0 +1,5 @@
+- name: Install Headscale on Arch Linux
+  when: ansible_facts["distribution"] == "Archlinux"
+  community.general.pacman:
+    name: headscale
+    state: present

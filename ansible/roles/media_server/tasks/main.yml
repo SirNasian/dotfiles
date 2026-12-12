@@ -1,0 +1,50 @@
+- name: Ensure Service User Exists
+  ansible.builtin.user:
+    name: mediaservice
+    state: present
+    system: true
+    create_home: false
+
+- name: Obtain Service User UID and GID
+  ansible.builtin.getent:
+    database: passwd
+    key: mediaservice
+
+- name: Ensure Installation Directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: mediaservice
+    group: mediaservice
+    mode: 0750
+  loop:
+    - path: /opt/mediaservice
+    - path: /opt/mediaservice/library
+    - path: /opt/mediaservice/downloads
+    - path: /opt/mediaservice/jellyfin
+    - path: /opt/mediaservice/jellyfin/cache
+    - path: /opt/mediaservice/jellyfin/config
+    - path: /opt/mediaservice/radarr/data
+    - path: /opt/mediaservice/sonarr/data
+    - path: /opt/mediaservice/transmission/data
+
+- name: Install Compose File
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: /opt/mediaservice/compose.yml
+    owner: mediaservice
+    group: mediaservice
+    mode: 0600
+
+- name: Install Service File
+  ansible.builtin.copy:
+    src: mediaservice.service
+    dest: /etc/systemd/system/mediaservice.service
+    mode: 0644
+
+- name: Enable Service
+  ansible.builtin.systemd_service:
+    name: mediaservice.service
+    enabled: true
+    state: started
+    daemon_reload: true
